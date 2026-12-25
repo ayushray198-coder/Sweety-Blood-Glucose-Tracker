@@ -251,7 +251,7 @@ Do not use `docker compose down -v` unless you deliberately intend to remove the
 
 ## Screenshots
 
-Captured from the running Docker Compose application with Playwright and the fictional development accounts.
+Captured from the running Docker Compose application with Playwright and the fictional development accounts. Layout overflow was checked at 360, 390, 768, 1024, and 1440px.
 
 - [Landing page, desktop](docs/screenshots/landing-desktop.png)
 - [Landing page, mobile](docs/screenshots/landing-mobile.png)
