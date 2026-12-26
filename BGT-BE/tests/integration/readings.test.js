@@ -2,6 +2,7 @@ import { beforeEach, describe, expect, it } from 'vitest';
 import request from 'supertest';
 import app from '../../src/app.js';
 import { registerDatabaseHooks } from '../setup/database.js';
+import { registerAndVerify } from '../helpers/signup.js';
 
 registerDatabaseHooks();
 const origin = 'http://localhost:5173';
@@ -11,7 +12,8 @@ const date = '2026-10-15';
 describe('reading API', () => {
   beforeEach(async () => {
     agent = request.agent(app);
-    await agent.post('/api/auth/register').set('Origin', origin).send({ name: 'Reading Patient', email: 'readings@example.test', password: 'ReadingPass!2026' }).expect(201);
+    const signup = await registerAndVerify(agent, { name: 'Reading Patient', email: 'readings@example.test', password: 'ReadingPass!2026' }, origin);
+    expect(signup.verification.status).toBe(201);
   });
 
   function create(input) {
@@ -72,7 +74,8 @@ describe('reading API', () => {
   it('does not reveal another patient’s reading and paginates with filters', async () => {
     const reading = (await create({}).expect(201)).body.data.reading;
     const other = request.agent(app);
-    await other.post('/api/auth/register').set('Origin', origin).send({ name: 'Other Patient', email: 'other@example.test', password: 'OtherPass!2026' }).expect(201);
+    const signup = await registerAndVerify(other, { name: 'Other Patient', email: 'other@example.test', password: 'OtherPass!2026' }, origin);
+    expect(signup.verification.status).toBe(201);
     expect((await other.get(`/api/readings/${reading.id}`)).status).toBe(404);
     const listing = await agent.get('/api/readings?page=1&limit=1&from=2026-10-01&to=2026-10-20').expect(200);
     expect(listing.body.data).toMatchObject({ pagination: { page: 1, limit: 1, total: 1, totalPages: 1, hasNextPage: false } });

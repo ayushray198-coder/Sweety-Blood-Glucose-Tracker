@@ -8,6 +8,7 @@ import { ErrorState } from '../../components/feedback/ErrorState.jsx';
 import { LoadingState } from '../../components/feedback/LoadingState.jsx';
 import { GlucoseTrendChart } from '../../components/charts/GlucoseTrendChart.jsx';
 import { useDoctorPatients, useDoctorReport } from '../../features/doctor/hooks/useDoctorReports.js';
+import { AddPatientForm } from '../../components/doctor/AddPatientForm.jsx';
 import { formatReadingDate, getBrowserToday } from '../../features/readings/constants.js';
 
 const reportTabs = [{ id: 'daily', label: 'Daily' }, { id: 'mtd', label: 'Month-to-date' }, { id: 'monthly', label: 'Monthly' }];
@@ -28,8 +29,9 @@ export default function DoctorDashboardPage() {
 
   return (
     <div>
+      <AddPatientForm doctorId={doctor.id} />
       <PageHeader eyebrow="Assigned patient access" title={`Welcome, ${doctor.name.replace(/^Dr\.?\s+/i, '').split(' ')[0]}.`} description="View reports for patients assigned to your account. This view is read-only." />
-      {!patients.length ? <EmptyState title="No patients are assigned yet" description="Patient assignments are provisioned with the development seed data." /> : <>
+      {!patients.length ? <EmptyState title="No patients are assigned yet" description="A patient can share a one-time invitation code to connect their account." /> : <>
         <section className="grid gap-3 sm:grid-cols-[minmax(0,1fr)_minmax(13rem,0.6fr)]"><div className="rounded-2xl border border-slate-200 bg-white p-4"><label htmlFor="doctor-patient" className="mb-1.5 flex items-center gap-2 text-xs font-semibold text-slate-600"><Users className="size-4" />Assigned patient</label><select id="doctor-patient" value={selectedPatientId} onChange={(event) => setPatientId(event.target.value)} className="min-h-11 w-full rounded-xl border border-slate-300 bg-white px-3 text-sm focus:border-teal-700 focus:outline-none focus:ring-2 focus:ring-teal-100">{patients.map((patient) => <option key={patient.id} value={patient.id}>{patient.name}</option>)}</select></div><div className="rounded-2xl border border-slate-200 bg-white p-4"><label htmlFor="doctor-date" className="mb-1.5 flex items-center gap-2 text-xs font-semibold text-slate-600"><CalendarDays className="size-4" />Selected date</label><input id="doctor-date" type="date" max={getBrowserToday()} value={date} onChange={(event) => setDate(event.target.value)} className="min-h-11 w-full rounded-xl border border-slate-300 px-3 text-sm" /></div></section>
         <section className="mt-4 rounded-2xl border border-slate-200 bg-white p-4"><div className="flex flex-wrap gap-2" role="tablist" aria-label="Patient report period">{reportTabs.map((tab) => <button key={tab.id} role="tab" aria-selected={type === tab.id} onClick={() => setType(tab.id)} className={`min-h-10 rounded-lg px-3 text-sm font-medium ${type === tab.id ? 'bg-teal-800 text-white' : 'bg-slate-100 text-slate-700 hover:bg-slate-200'}`}>{tab.label}</button>)}</div></section>
         {reportQuery.isPending ? <div className="mt-4"><LoadingState label="Loading assigned patient report…" /></div> : reportQuery.isError ? <div className="mt-4"><ErrorState error={reportQuery.error} onRetry={() => reportQuery.refetch()} /></div> : <>

@@ -1,0 +1,13 @@
+﻿import { chromium } from 'playwright-core';
+const browser = await chromium.launch({ executablePath: String.raw`C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe`, headless: true, args: ['--no-sandbox'] });
+const page = await browser.newPage();
+const events = [];
+page.on('request', (request) => { if (request.url().includes('/api/auth')) { const h = request.headers(); events.push(JSON.stringify({ method: request.method(), url: request.url(), origin: h.origin, secFetchSite: h['sec-fetch-site'], referer: h.referer })); } });
+page.on('response', async (response) => { if (response.url().includes('/api/auth')) events.push(`response ${response.status()} ${response.url()} ${JSON.stringify(await response.json().catch(() => ({})))}`); });
+await page.goto('http://localhost:5000/login', { waitUntil: 'networkidle' });
+await page.getByLabel('Email').fill('patient@sweety.local');
+await page.getByLabel('Password', { exact: true }).fill('SweetyDemo!2026');
+await page.getByRole('button', { name: 'Log in' }).click();
+await page.waitForTimeout(1500);
+console.log(JSON.stringify({ url: page.url(), alert: await page.getByRole('alert').allTextContents(), events }));
+await browser.close();

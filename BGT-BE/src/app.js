@@ -15,6 +15,8 @@ import usersRouter from './modules/users/users-routes.js';
 import readingsRouter from './modules/readings/readings-routes.js';
 import reportsRouter from './modules/reports/reports-routes.js';
 import doctorRouter from './modules/doctor/doctor-routes.js';
+import patientDoctorRouter from './modules/doctor/patient-doctor-routes.js';
+import aiAssistantRouter from './modules/ai-assistant/ai-assistant-routes.js';
 import apiRouter from './routes/index.routes.js';
 
 const app = express();
@@ -43,6 +45,8 @@ app.use('/api/users', usersRouter);
 app.use('/api/readings', readingsRouter);
 app.use('/api/reports', reportsRouter);
 app.use('/api/doctor', doctorRouter);
+app.use('/api/patient', patientDoctorRouter);
+app.use('/api/ai', aiAssistantRouter);
 app.use('/api', apiRouter);
 app.use('/api', notFoundMiddleware);
 

@@ -53,6 +53,13 @@ export async function seedDemoData() {
   });
 
   await postgres.query(
+    `INSERT INTO doctor_profiles (user_id, medical_registration_number, specialization)
+     VALUES ($1, 'DEMO-MRN-001', 'Endocrinology')
+     ON CONFLICT (user_id) DO NOTHING`,
+    [doctor.id],
+  );
+
+  await postgres.query(
     `INSERT INTO doctor_patient_assignments (doctor_id, patient_id)
      VALUES ($1, $2) ON CONFLICT (doctor_id, patient_id) DO NOTHING`,
     [doctor.id, patient.id],

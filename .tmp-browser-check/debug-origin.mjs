@@ -1,0 +1,14 @@
+import { chromium } from 'playwright-core';
+const browser = await chromium.launch({ executablePath: String.raw`C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe`, headless: true, args: ['--no-sandbox'] });
+const page = await browser.newPage();
+page.on('request', (request) => { if (request.url().includes('/api/auth')) console.log('request', request.method(), request.url(), request.headers().origin); });
+page.on('response', async (response) => { if (response.url().includes('/api/auth')) console.log('response', response.status(), await response.text().catch(() => '')); });
+await page.route('**/api/**', (route) => route.continue({ headers: { ...route.request().headers(), origin: 'http://localhost:5173' } }));
+await page.goto('http://localhost:5173/login', { waitUntil: 'networkidle' });
+console.log('widgets', JSON.stringify(await page.evaluate(() => Array.from(document.querySelectorAll('body *')).filter((element) => element.shadowRoot || element.tagName.toLowerCase().includes('devtool') || element.tagName.toLowerCase().includes('vite')).map((element) => ({ tag: element.tagName, id: element.id, className: String(element.className), shadow: Boolean(element.shadowRoot), html: element.outerHTML.slice(0, 180) })).slice(0, 20))));
+await page.getByLabel('Email').fill('patient@sweety.local');
+await page.getByLabel('Password', { exact: true }).fill('SweetyDemo!2026');
+await page.getByRole('button', { name: 'Log in' }).click();
+await page.waitForTimeout(1000);
+console.log('page', page.url(), await page.getByRole('alert').allTextContents());
+await browser.close();

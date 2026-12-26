@@ -6,6 +6,7 @@ import { getReadingsVersion } from '../../src/modules/readings/readings-reposito
 import { reportCacheKey } from '../../src/modules/reports/reports-cache.js';
 import { env } from '../../src/config/env.config.js';
 import { registerDatabaseHooks } from '../setup/database.js';
+import { registerAndVerify } from '../helpers/signup.js';
 
 registerDatabaseHooks();
 const origin = 'http://localhost:5173';
@@ -14,7 +15,8 @@ let agent;
 describe('reports API and cache', () => {
   beforeEach(async () => {
     agent = request.agent(app);
-    await agent.post('/api/auth/register').set('Origin', origin).send({ name: 'Report Patient', email: 'reports@example.test', password: 'ReportPass!2026' }).expect(201);
+    const signup = await registerAndVerify(agent, { name: 'Report Patient', email: 'reports@example.test', password: 'ReportPass!2026' }, origin);
+    expect(signup.verification.status).toBe(201);
   });
 
   function add(readingDate, timeSlot, glucoseValue) {
@@ -85,7 +87,8 @@ describe('reports API and cache', () => {
   it('keeps report data isolated across patients', async () => {
     await add('2026-10-15', 'AFTER_DINNER', 154).expect(201);
     const other = request.agent(app);
-    await other.post('/api/auth/register').set('Origin', origin).send({ name: 'Separate Patient', email: 'separate@example.test', password: 'SeparatePass!2026' }).expect(201);
+    const signup = await registerAndVerify(other, { name: 'Separate Patient', email: 'separate@example.test', password: 'SeparatePass!2026' }, origin);
+    expect(signup.verification.status).toBe(201);
     const privateReport = (await agent.get('/api/reports/daily?date=2026-10-15')).body.data.report;
     const otherReport = (await other.get('/api/reports/daily?date=2026-10-15')).body.data.report;
     expect(privateReport.count).toBe(1);

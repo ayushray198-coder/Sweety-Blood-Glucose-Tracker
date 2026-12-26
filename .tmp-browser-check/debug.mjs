@@ -1,0 +1,21 @@
+﻿import { chromium } from 'playwright-core';
+const browser = await chromium.launch({ executablePath: String.raw`C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe`, headless: true, args: ['--no-sandbox'] });
+const page = await browser.newPage();
+const requests = [];
+page.on('request', (request) => requests.push(`${request.method()} ${request.url()}`));
+page.on('pageerror', (error) => requests.push(`PAGEERROR ${error.message}`));
+await page.route('**/api/**', (route) => route.abort());
+await page.route('**/api/auth/register', async (route) => {
+  requests.push(`MOCK ${route.request().method()} ${route.request().url()}`);
+  if (route.request().method() === 'OPTIONS') return route.fulfill({ status: 204, headers: { 'access-control-allow-origin': 'http://localhost:5003', 'access-control-allow-credentials': 'true', 'access-control-allow-methods': 'GET,POST,OPTIONS', 'access-control-allow-headers': 'content-type' } });
+  return route.fulfill({ status: 202, contentType: 'application/json', body: JSON.stringify({ success: true, message: 'Code sent.', data: { email: 'ayushray@sweety.local', expiresInMinutes: 10, resendAvailableInSeconds: 60 } }) });
+});
+await page.goto('http://localhost:5003/register', { waitUntil: 'networkidle' });
+await page.getByLabel('Name').fill('Ayushray');
+await page.getByLabel('Email').fill('ayushray@sweety.local');
+await page.getByLabel('Password', { exact: true }).fill('AyushrayDemo!2026');
+await page.getByLabel('Confirm password').fill('AyushrayDemo!2026');
+await page.getByRole('button', { name: 'Send verification code' }).click();
+await page.waitForTimeout(1500);
+console.log(JSON.stringify({ url: page.url(), codeInput: await page.locator('#signup-otp').count(), alerts: await page.getByRole('alert').allTextContents(), status: await page.getByRole('status').allTextContents(), requests }));
+await browser.close();

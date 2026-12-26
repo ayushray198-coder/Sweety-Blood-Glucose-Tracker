@@ -34,6 +34,9 @@ services:
 
   api:
     profiles: ["fullstack"]
+    env_file:
+      - path: ./BGT-BE/.env
+        required: false
     build:
       context: .
       dockerfile: Dockerfile
@@ -69,6 +72,9 @@ services:
 
   worker:
     profiles: ["fullstack"]
+    env_file:
+      - path: ./BGT-BE/.env
+        required: false
     build:
       context: .
       dockerfile: Dockerfile

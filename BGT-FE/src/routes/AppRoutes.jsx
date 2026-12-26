@@ -15,6 +15,7 @@ const DashboardPage = lazy(() => import('../pages/patient/DashboardPage.jsx'));
 const ReadingsPage = lazy(() => import('../pages/patient/ReadingsPage.jsx'));
 const ReportsPage = lazy(() => import('../pages/patient/ReportsPage.jsx'));
 const DoctorDashboardPage = lazy(() => import('../pages/doctor/DoctorDashboardPage.jsx'));
+const AIAssistantPage = lazy(() => import('../pages/ai/AIAssistantPage.jsx'));
 const NotFound = lazy(() => import('../pages/NotFound.jsx'));
 
 const lazyElement = (Page) => <Suspense fallback={<LoadingState label="Opening page…" />}><Page /></Suspense>;
@@ -36,12 +37,16 @@ export const router = createBrowserRouter([
       { path: '/dashboard', element: lazyElement(DashboardPage) },
       { path: '/readings', element: lazyElement(ReadingsPage) },
       { path: '/reports', element: lazyElement(ReportsPage) },
+      { path: '/assistant', element: lazyElement(AIAssistantPage) },
     ],
   },
   {
     element: <ProtectedRoute allowedRoles={['DOCTOR']}><DoctorLayout /></ProtectedRoute>,
     errorElement: <RouteErrorPage />,
-    children: [{ path: '/doctor', element: lazyElement(DoctorDashboardPage) }],
+    children: [
+      { path: '/doctor', element: lazyElement(DoctorDashboardPage) },
+      { path: '/doctor/assistant', element: lazyElement(AIAssistantPage) },
+    ],
   },
   { path: '/app', element: <Navigate to="/dashboard" replace /> },
   { path: '*', element: lazyElement(NotFound), errorElement: <RouteErrorPage /> },

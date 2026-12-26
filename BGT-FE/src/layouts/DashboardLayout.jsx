@@ -1,16 +1,18 @@
 import { useEffect, useState } from 'react';
 import { NavLink, Outlet, useNavigate } from 'react-router-dom';
-import { Activity, ChartNoAxesCombined, Droplets, LogOut, Menu, X } from 'lucide-react';
+import { Activity, Bot, ChartNoAxesCombined, Droplets, LogOut, Menu, X } from 'lucide-react';
 import { useDispatch, useSelector } from 'react-redux';
 import { useQueryClient } from '@tanstack/react-query';
 import { logoutAccount } from '../features/auth/api/authApi.js';
 import { clearSession } from '../features/auth/authSlice.js';
 import { useToast } from '../hooks/useToast.js';
+import { AssistantLaunchButton } from '../components/ai-assistant/AssistantLaunchButton.jsx';
 
 const links = [
   { to: '/dashboard', label: 'Overview', icon: Activity, end: true },
   { to: '/readings', label: 'Readings', icon: Droplets },
   { to: '/reports', label: 'Reports', icon: ChartNoAxesCombined },
+  { to: '/assistant', label: 'Sweety AI', icon: Bot },
 ];
 
 function SidebarLinks({ onNavigate }) {
@@ -56,7 +58,7 @@ export default function DashboardLayout() {
 
   return (
     <div className="min-h-screen bg-[#F7FAF9] text-slate-900 lg:flex">
-      <aside className="hidden w-64 shrink-0 border-r border-slate-200 bg-white px-4 py-6 lg:flex lg:flex-col">
+      <aside className="hidden w-64 shrink-0 border-r border-slate-200 bg-white px-4 py-6 lg:fixed lg:inset-y-0 lg:left-0 lg:flex lg:h-dvh lg:flex-col lg:overflow-y-auto">
         <NavLink to="/dashboard" className="mb-8 px-3 text-xl font-semibold tracking-tight text-teal-900">Sweety</NavLink>
         <nav className="space-y-1" aria-label="Main navigation"><SidebarLinks /></nav>
         <div className="mt-auto border-t border-slate-100 pt-5">
@@ -65,7 +67,7 @@ export default function DashboardLayout() {
           <button onClick={logout} disabled={loggingOut} className="mt-4 flex min-h-11 w-full items-center gap-3 rounded-xl px-3 text-sm font-medium text-slate-600 hover:bg-slate-100 disabled:opacity-50"><LogOut className="size-5" />Sign out</button>
         </div>
       </aside>
-      <div className="min-w-0 flex-1">
+      <div className="min-w-0 flex-1 lg:ml-64">
         <header className="sticky top-0 z-20 flex h-16 items-center justify-between border-b border-slate-200 bg-white/95 px-4 backdrop-blur sm:px-6 lg:px-8">
           <div className="flex items-center gap-3">
             <button className="rounded-lg p-2 text-slate-700 hover:bg-slate-100 focus-visible:outline-2 focus-visible:outline-teal-700 lg:hidden" onClick={() => setMenuOpen((value) => !value)} aria-label={menuOpen ? 'Close menu' : 'Open menu'} aria-expanded={menuOpen}>{menuOpen ? <X className="size-5" /> : <Menu className="size-5" />}</button>
@@ -82,6 +84,7 @@ export default function DashboardLayout() {
         <main className="mx-auto w-full max-w-7xl px-4 py-7 sm:px-6 lg:px-8 lg:py-9"><Outlet /></main>
         <footer className="px-4 pb-6 text-center text-xs text-slate-500 sm:px-6">Sweety is a tracking tool and does not replace medical advice.</footer>
       </div>
+      <AssistantLaunchButton />
     </div>
   );
 }

@@ -1,7 +1,8 @@
 import dotenv from 'dotenv';
 import { z } from 'zod';
+import { fileURLToPath } from 'node:url';
 
-dotenv.config();
+dotenv.config({ path: fileURLToPath(new URL('../../.env', import.meta.url)) });
 
 const booleanFromEnv = z.preprocess((value) => {
   if (typeof value === 'boolean') return value;
@@ -30,6 +31,21 @@ const envSchema = z.object({
   APP_TIMEZONE: z.string().default('Asia/Kolkata'),
   REMINDER_CRON: z.string().default('0 21 * * *'),
   WORKER_ENABLED: booleanFromEnv.default(true),
+  EMAIL_USER: z.string().trim().email().or(z.literal('')).default(''),
+  EMAIL_PASS: z.string().default(''),
+  SMTP_HOST: z.string().trim().min(1).default('smtp.gmail.com'),
+  SMTP_PORT: z.coerce.number().int().min(1).max(65535).default(465),
+  SMTP_SECURE: booleanFromEnv.default(true),
+  SMTP_REQUIRE_TLS: booleanFromEnv.default(true),
+  EMAIL_FROM_NAME: z.string().trim().min(1).default('Sweety Blood Glucose Tracker'),
+  SIGNUP_OTP_TTL_MINUTES: z.coerce.number().int().min(5).max(30).default(10),
+  SIGNUP_OTP_MAX_ATTEMPTS: z.coerce.number().int().min(3).max(10).default(5),
+  SIGNUP_OTP_RESEND_COOLDOWN_SECONDS: z.coerce.number().int().min(30).max(600).default(60),
+  DOCTOR_INVITATION_TTL_MINUTES: z.coerce.number().int().min(5).max(120).default(30),
+  AI_ENABLED: booleanFromEnv.default(false),
+  AI_API_KEY: z.string().default(''),
+  AI_MODEL: z.string().trim().min(1).default('gpt-4o-mini'),
+  AI_PROVIDER: z.string().trim().min(1).default('openai'),
 }).superRefine((values, context) => {
   const placeholderSecret = values.JWT_SECRET.toLowerCase();
   if (values.NODE_ENV === 'production' && (
@@ -38,6 +54,12 @@ const envSchema = z.object({
     || placeholderSecret.includes('replace-me')
   )) {
     context.addIssue({ code: 'custom', path: ['JWT_SECRET'], message: 'Set a private production JWT_SECRET.' });
+  }
+  if (Boolean(values.EMAIL_USER) !== Boolean(values.EMAIL_PASS)) {
+    context.addIssue({ code: 'custom', path: ['EMAIL_USER'], message: 'Set both EMAIL_USER and EMAIL_PASS, or leave both empty.' });
+  }
+  if (values.NODE_ENV === 'production' && values.WORKER_ENABLED && !values.EMAIL_USER) {
+    context.addIssue({ code: 'custom', path: ['EMAIL_USER'], message: 'Set SMTP credentials when the production reminder worker is enabled.' });
   }
 });
 

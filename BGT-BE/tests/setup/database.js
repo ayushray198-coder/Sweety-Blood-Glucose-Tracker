@@ -16,7 +16,7 @@ export function registerDatabaseHooks() {
     await connectRedis();
   });
   beforeEach(async () => {
-    await postgres.query('TRUNCATE reminder_logs, readings, doctor_patient_assignments, users RESTART IDENTITY CASCADE');
+    await postgres.query('TRUNCATE ai_messages, ai_conversations, reminder_logs, doctor_invitation_codes, pending_signups, readings, doctor_patient_assignments, doctor_profiles, users RESTART IDENTITY CASCADE');
   });
   afterAll(async () => {
     await Promise.allSettled([closePostgres(), closeRedis()]);
