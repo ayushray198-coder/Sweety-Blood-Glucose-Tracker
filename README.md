@@ -272,4 +272,4 @@ Captured from the running Docker Compose application with Playwright and the fic
 
 ## GitHub
 
-This workspace has a local root Git repository on main with meaningful implementation checkpoints. No remote is configured and nothing has been pushed. To publish, create a GitHub repository, add its remote, review ignored files and secrets, then push the local main branch.
+This project is published on the personal GitHub repository [ayushray198-coder/Sweety-Blood-Glucose-Tracker](https://github.com/ayushray198-coder/Sweety-Blood-Glucose-Tracker). Its `main` branch contains the implementation checkpoints. Private `.env` files are gitignored; only `.env.example` templates are tracked.
